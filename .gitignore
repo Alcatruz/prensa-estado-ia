@@ -1,0 +1,7 @@
+_*
+__pycache__/
+*.pyc
+datos/*.csv
+*.json
+*.pkl
+*.parquet
