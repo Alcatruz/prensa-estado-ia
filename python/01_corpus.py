@@ -24,10 +24,17 @@
 #   aviar, inspector ambiental, el Instituto de Astrofísica de la PUC...).
 #   LLM no cuenta cuando es el máster en Derecho. Ver nombra_ia() en
 #   limpieza.py.
+#   Además se cuentan, en título, bajada y cuerpo, las expresiones con que se
+#   suele enmarcar la IA en el Estado (cuarta revolución industrial, valor
+#   público, capacidades estatales, gobernanza de la IA o de los datos, sesgo
+#   algorítmico, IA en el Estado o en el sector público), cada una sola y junto
+#   a la IA; y las notas cuyo título anuncia o reseña un evento (seminario,
+#   charla, foro, taller, jornada...).
 #
 # ESCRIBE (en data/post_corpus/, fuera de este repositorio)
 #   fuentes.json   una fila por fuente: notas, notas por año, palabras,
-#                  familias por año y notas con la IA en el título.
+#                  familias por año, notas con la IA en el título, y marco y
+#                  eventos por año (también entre las notas de IA).
 #   grupos.json    por tipo de organismo, cuartiles de palabras por nota.
 #   contextos.txt  ejemplos de la sigla IA para revisar a mano.
 # =============================================================================
@@ -68,6 +75,25 @@ FAMILIAS = {
         r"ciberseguridad|ciberataques?|ciberdelit\w*|ciberdelincuen\w*|(?-i:\bCSIRT\b)|ransomware"
         r"|" + LEY + r"21\.?663", re.I),
 }
+IA_TXT = r"(?:inteligencia\s+artificial|(?-i:IA)\b)"
+MARCO = {
+    "cuarta_revolucion": re.compile(
+        r"cuarta\s+revoluci[oó]n\s+industrial|4\s*[ªa°º]?\.?\s*revoluci[oó]n\s+industrial|industria\s+4\.0", re.I),
+    "valor_publico": re.compile(r"valor\s+p[uú]blico", re.I),
+    "capacidades_estatales": re.compile(r"capacidades\s+(?:estatales|del\s+estado)", re.I),
+    "gobernanza": re.compile(
+        r"gobernanza\s+(?:de\s+(?:la\s+|los\s+)?)?(?:" + IA_TXT + r"|datos|algoritm)", re.I),
+    "sesgo_algoritmico": re.compile(
+        r"sesgos?\s+(?:algor[ií]tmic|de\s+(?:los\s+)?(?:algoritmos|datos)|de\s+la\s+" + IA_TXT + r")"
+        r"|discriminaci[oó]n\s+algor[ií]tmica", re.I),
+    "ia_en_el_estado": re.compile(
+        IA_TXT + r"\s+(?:en|para)\s+(?:el\s+(?:estado|sector\s+p[uú]blico)"
+        r"|la\s+(?:administraci[oó]n|gesti[oó]n)\s+p[uú]blica|los\s+servicios\s+p[uú]blicos)", re.I),
+}
+RE_EVENTO = re.compile(
+    r"\b(?:seminario|charla|conversatorio|webinar|webinario|congreso(?!\s+nacional)|foro|taller|jornada"
+    r"|conferencia|panel|simposio|coloquio|encuentro|cumbre|hackat[oó]n|workshop|summit|clase\s+magistral)"
+    r"(?:s|es)?\b", re.I)
 RE_SIGLA = re.compile(r"(?<![\w.])IA(?!\w|\.\w)")
 RE_FECHA = re.compile(r"^((?:19|20)\d{2})-\d{2}-\d{2}$")
 
@@ -83,7 +109,7 @@ def procesar(arg):
     if not ruta.exists():
         return None
     vistos_url, vistos_tf = set(), set()
-    por_anio, fam = Counter(), Counter()
+    por_anio, fam, marco = Counter(), Counter(), Counter()
     palabras, sigla = [], []
     ia_titulo = n = dup = sin_fecha = 0
     with open(ruta, encoding="utf-8", newline="") as fh:
@@ -106,14 +132,22 @@ def procesar(arg):
             resumen = row.get("resumen") or ""
             palabras.append(max(len(cuerpo.split()), len(resumen.split())))
             texto = f"{titulo}\n{resumen}\n{cuerpo}"
+            es_ia = nombra_ia(texto)
             for k, rx in FAMILIAS.items():
-                if nombra_ia(texto) if k == "ia" else rx.search(texto):
+                if es_ia if k == "ia" else rx.search(texto):
                     fam[f"{k}|{anio}"] += 1
                     if k == "ia":
                         ia_titulo += nombra_ia(titulo, texto)
                         s = RE_SIGLA.search(texto)
                         if s and len(sigla) < 200:
                             sigla.append(texto[max(0, s.start() - 80): s.end() + 80].replace("\n", " "))
+            claves = [k for k, rx in MARCO.items() if rx.search(texto)]
+            if RE_EVENTO.search(titulo):
+                claves.append("evento")
+            for k in claves:
+                marco[f"{k}|{anio}"] += 1
+                if es_ia:
+                    marco[f"{k}|{anio}|ia"] += 1
     if n == 0:
         return None
     random.seed(archivo)
@@ -121,7 +155,7 @@ def procesar(arg):
     q = lambda p: palabras[min(len(palabras) - 1, int(p * len(palabras)))]  # noqa: E731
     fila = dict(archivo=archivo, etiqueta=etiqueta, grupo=grupo, notas=n, duplicadas=dup, sin_fecha=sin_fecha,
                 por_anio=dict(por_anio), palabras_total=sum(palabras), p25=q(0.25), mediana=q(0.5), p75=q(0.75),
-                familias=dict(fam), ia_titulo=ia_titulo)
+                familias=dict(fam), ia_titulo=ia_titulo, marco=dict(marco))
     return fila, palabras, random.sample(sigla, min(4, len(sigla)))
 
 

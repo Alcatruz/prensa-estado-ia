@@ -37,6 +37,11 @@
 #   notas, parte que viene de universidades estatales, porcentaje con la IA
 #   en el título, organismos que más publican y peso en las notas de IA de
 #   cada período (todas las notas y solo los 182 sitios con archivo en los dos).
+#   Marco: cuántos sitios nombran la IA y cuánto se concentra; porcentaje de
+#   las notas de IA que usa palabras de promesa y de riesgo (en el título y el
+#   texto limpio, con expresiones regulares); expresiones con que se enmarca la
+#   IA en el Estado, por mil notas del año; y notas cuyo título anuncia o
+#   reseña un evento, entre las de IA y en todo el corpus.
 #
 # ESCRIBE
 #   ../prensa-estado-ia/datos/datos.js
@@ -45,6 +50,7 @@ import json
 import math
 import pickle
 import random
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -73,6 +79,15 @@ CATEGORIA = {
 CATEGORIAS = ["Ministerios y Presidencia", "Servicios públicos", "Universidades estatales", "Municipios",
               "Gobiernos regionales y delegaciones", "Autónomos, FF.AA. y empresas"]
 FAMILIAS = ["ia", "algoritmos", "transformacion_digital", "datos_personales", "ciberseguridad"]
+MARCO = ["cuarta_revolucion", "valor_publico", "capacidades_estatales", "gobernanza", "sesgo_algoritmico",
+         "ia_en_el_estado"]
+PROMESA = {"desafío": r"\bdesaf[ií]os?\b", "innovación": r"\binnova\w*", "oportunidad": r"\boportunidad(?:es)?\b",
+           "transformación": r"\btransforma\w*", "futuro": r"\bfuturos?\b", "eficiencia": r"\beficien\w*"}
+RIESGO = {"riesgo": r"\briesgos?\b", "ética": r"\b[eé]tic[ao]s?\b", "regulación": r"\bregulaci[oó]n\b|\bregulatori\w*",
+          "privacidad o datos personales": r"\bprivacidad\b|\bdatos\s+personales\b", "sesgo": r"\bsesg\w*",
+          "discriminación": r"\bdiscrimin\w*", "desigualdad o exclusión": r"\bdesigualdad\w*|\bexclusi[oó]n\b"}
+DANOS = ["privacidad o datos personales", "sesgo", "discriminación", "desigualdad o exclusión"]
+TRAMOS = ["Ninguna", "1 a 9", "10 a 99", "100 o más"]
 
 
 def por_mil(a, b):
@@ -389,9 +404,94 @@ def main():
         "areas": areas, "sin": medir(por_topico.get(-1, [])),
     }
 
+    # ---------------- el marco ----------------
+    # cuántos sitios nombran la IA y cuánto se concentra
+    tramo = lambda n: 0 if n == 0 else 1 if n < 10 else 2 if n < 100 else 3  # noqa: E731
+    por_sitio = sorted(F, key=lambda f: -ia(f))
+    islas_cat = {c: [0] * 4 for c in CATEGORIAS}
+    notas_tramo = [0] * 4
+    for f in F:
+        islas_cat[CATEGORIA[f["grupo"]]][tramo(ia(f))] += 1
+        notas_tramo[tramo(ia(f))] += ia(f)
+    tot_ia = resumen["ia"]
+    islas = {
+        "tramos": TRAMOS, "categorias": islas_cat, "notas_tramo": notas_tramo,
+        "primero": {"etiqueta": nombre(por_sitio[0]), "ia": ia(por_sitio[0]),
+                    "pct": round(100 * ia(por_sitio[0]) / tot_ia, 1)},
+        "top10_pct": round(100 * sum(ia(f) for f in por_sitio[:10]) / tot_ia, 1),
+        "top10_universidades": sum(f["grupo"] == UNI for f in por_sitio[:10]),
+        "sin_ia": sum(ia(f) == 0 for f in F),
+        "sin_ia_municipios": sum(ia(f) == 0 for f in F if f["grupo"] == "Municipios"),
+        "municipios": sum(f["grupo"] == "Municipios" for f in F),
+        "cien_o_mas": sum(ia(f) >= 100 for f in F),
+    }
+
+    # palabras de promesa y de riesgo en las notas de IA
+    rx = {k: re.compile(v, re.I) for k, v in {**PROMESA, **RIESGO}.items()}
+    lados = {"todas": lambda x: True, "universidades": lambda x: x["grupo"] == UNI,
+             "resto": lambda x: x["grupo"] != UNI, "antes": lambda x: periodo(x) == "antes",
+             "reciente": lambda x: periodo(x) == "reciente"}
+    usa = []
+    for x in notas_ia:
+        t = f"{x['titulo']}\n{x['texto']}"
+        usa.append({k for k, r in rx.items() if r.search(t)})
+    n_lado = {l: sum(f(x) for x in notas_ia) for l, f in lados.items()}
+    pct_lado = lambda cond, l: round(100 * sum(cond(u) and lados[l](x) for x, u in zip(notas_ia, usa)) / n_lado[l], 1)  # noqa: E731,E501
+    palabras_marco = {
+        "notas": n_lado,
+        "promesa": [{"w": k, **{l: pct_lado(lambda u, k=k: k in u, l) for l in lados}} for k in PROMESA],
+        "riesgo": [{"w": k, **{l: pct_lado(lambda u, k=k: k in u, l) for l in lados}} for k in RIESGO],
+        "alguna_promesa": {l: pct_lado(lambda u: bool(u & PROMESA.keys()), l) for l in lados},
+        "algun_riesgo": {l: pct_lado(lambda u: bool(u & RIESGO.keys()), l) for l in lados},
+        "algun_dano": {l: pct_lado(lambda u: bool(u & set(DANOS)), l) for l in lados},
+    }
+    # en las notas sobre televigilancia, que es donde el Estado anuncia que usa la IA
+    tv = next(t for t in TI["topicos"] if t["etiqueta"] == "Seguridad pública y televigilancia")
+    sel = [(x, u) for x, t, u in zip(notas_ia, NT, usa) if t["topico"] == tv["id"]]
+    palabras_marco["televigilancia"] = {
+        "notas": len(sel), "universidades": sum(x["grupo"] == UNI for x, _ in sel),
+        "dano": sum(bool(u & set(DANOS)) for _, u in sel),
+        "privacidad": sum("privacidad o datos personales" in u for _, u in sel),
+        "riesgo": sum(bool(u & RIESGO.keys()) for _, u in sel),
+        "por_anio": dict(sorted(Counter(x["anio"] for x, _ in sel if x["anio"]).items())),
+        "fuentes": [nombres.get(f, f) for f, _ in Counter(x["fuente"] for x, _ in sel).most_common(6)],
+        "grupos": Counter(x["grupo"] for x, _ in sel).most_common(),
+    }
+
+    # expresiones del marco por año, y eventos
+    m_anio = {k: Counter() for k in MARCO + ["evento"]}
+    m_ia, m_uni, m_fuente = Counter(), Counter(), {k: Counter() for k in MARCO}
+    for f in F:
+        for k, v in f.get("marco", {}).items():
+            partes = k.split("|")
+            if len(partes) == 3:
+                m_ia[partes[0]] += v
+                continue
+            m_anio[partes[0]][partes[1]] += v
+            if partes[0] in m_fuente:
+                m_fuente[partes[0]][nombre(f)] += v
+                if f["grupo"] == UNI:
+                    m_uni[partes[0]] += v
+    anios_marco = [str(a) for a in range(2016, HASTA + 1)]
+    expresiones = {k: {"por_mil": [por_mil(m_anio[k][a], total_anio[a]) for a in anios_marco],
+                       "n": [m_anio[k][a] for a in anios_marco], "total": sum(m_anio[k].values()),
+                       "con_ia": m_ia[k], "universidades": m_uni[k],
+                       "fuentes": [e for e, _ in m_fuente[k].most_common(4)]} for k in MARCO}
+    desde_2018 = [str(a) for a in range(2018, HASTA + 1)]
+    ev_ia = sum(v for f in F for k, v in f.get("marco", {}).items()
+                if k.startswith("evento|") and k.endswith("|ia") and k.split("|")[1] in desde_2018)
+    ia_2018 = sum(fam_anio["ia"][a] for a in desde_2018)
+    eventos = {"ia": ev_ia, "ia_notas": ia_2018, "ia_pct": round(100 * ev_ia / ia_2018, 1),
+               "todas": sum(m_anio["evento"][a] for a in desde_2018),
+               "todas_notas": sum(total_anio[a] for a in desde_2018)}
+    eventos["todas_pct"] = round(100 * eventos["todas"] / eventos["todas_notas"], 1)
+    marco = {"islas": islas, "palabras": palabras_marco, "anios": [int(a) for a in anios_marco],
+             "expresiones": expresiones, "eventos": eventos}
+
     datos = {"resumen": resumen, "grupos": grupos, "serie": serie, "cobertura": dict(cobertura),
              "instituciones": tabla_inst, "instituciones_ia": tabla_ia, "distintivas": distintivas, "tiempo": tiempo,
-             "vocabulario": vocabulario, "ia_texto": ia_texto, "categorias": CATEGORIAS, "topicos_ia": topicos_ia}
+             "vocabulario": vocabulario, "ia_texto": ia_texto, "categorias": CATEGORIAS, "topicos_ia": topicos_ia,
+             "marco": marco}
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     (POST / "datos").mkdir(exist_ok=True)
     (POST / "datos" / "datos.js").write_text("window.PRENSA = " + texto + ";\n", encoding="utf-8")
