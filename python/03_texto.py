@@ -27,7 +27,9 @@
 # NOTAS QUE NOMBRAN LA IA (mismas reglas que 01_corpus.py)
 #   Se guarda su secuencia de términos (con huecos), su sitio, grupo y fecha,
 #   y un fragmento del texto alrededor de la primera vez que dice
-#   "inteligencia artificial", para las concordancias.
+#   "inteligencia artificial", para las concordancias. Para el modelo de
+#   tópicos (05_topicos_ia.py) se guardan también su título, su enlace y su
+#   texto sin líneas repetidas, HTML ni CSS. Nada de eso se publica.
 #
 # ESCRIBE
 #   data/post_corpus/texto.pkl
@@ -43,13 +45,11 @@ from multiprocessing import Pool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from limpieza import RAIZ, raiz, terminos, texto_limpio  # noqa: E402
-from topicos_ministerios import RE_IA  # noqa: E402
+from limpieza import RAIZ, nombra_ia, raiz, terminos, texto_limpio  # noqa: E402
 
 SALIDA = RAIZ / "data" / "post_corpus"
 csv.field_size_limit(2**31 - 1)
 RE_FECHA = re.compile(r"^((?:19|20)\d{2})-\d{2}-\d{2}$")
-RE_OTRA_IA = re.compile(r"(?i:influenza\s+aviar|inseminaci[oó]n\s+artificial)\s*\(IA\)|IA-PUC")
 RE_IA_LARGA = re.compile(r"inteligencia\s+artificial", re.I)
 ANTES, RECIENTE = range(2018, 2023), range(2023, 2027)
 LIMPIEZA = json.loads((SALIDA / "limpieza.json").read_text(encoding="utf-8"))
@@ -121,10 +121,10 @@ def procesar(arg):
             if per:
                 df_per[per].update(raices)
                 n_per[per] += 1
-            texto_ia = RE_OTRA_IA.sub(" ", f"{titulo}\n{row.get('resumen') or ''}\n{texto}")
-            if RE_IA.search(texto_ia):
+            if nombra_ia(f"{titulo}\n{row.get('resumen') or ''}\n{texto}"):
+                limpio = texto_limpio(texto)
                 ia.append({"fuente": etiqueta, "grupo": grupo, "fecha": fecha, "anio": anio, "seq": seq,
-                           "fragmento": fragmento(texto_limpio(texto))})
+                           "titulo": titulo, "url": url, "texto": limpio, "fragmento": fragmento(limpio)})
     notas = sum(por_anio.values())
     presentes = {r for r, c in df.items() if c >= max(2, 0.01 * notas)}
     periodos = None
@@ -161,6 +161,7 @@ def main():
             formas.update(fo)
             if i % 100 == 0:
                 print(f"  {i} fuentes", flush=True)
+    ia.sort(key=lambda x: (x["fuente"], x["fecha"], x["url"], x["titulo"]))  # orden fijo entre corridas
     # forma más frecuente de cada raíz, para mostrarla en vez de la raíz
     mostrar = {}
     for t, c in formas.most_common():

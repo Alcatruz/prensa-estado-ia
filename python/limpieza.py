@@ -15,6 +15,12 @@
 #   raiz()          la raíz Snowball de un término (de cada parte, si es
 #                   expresión), para juntar sus formas: fortalecer, fortalece,
 #                   fortaleciendo.
+#   DICCIONARIO_IA  raíces de los términos con que se detecta la IA, que no
+#                   se cuentan entre los que la acompañan.
+#   nombra_ia()     si una nota nombra la IA: la expresión RE_IA de
+#                   analisis/topicos_ministerios.py, salvo la sigla IA cuando
+#                   en la nota abrevia otra cosa y LLM cuando es el máster en
+#                   Derecho (Master of Laws).
 # =============================================================================
 import re
 import sys
@@ -24,7 +30,7 @@ from nltk.stem.snowball import SpanishStemmer
 
 RAIZ = Path.cwd()
 sys.path.insert(0, str(RAIZ / "analisis"))
-from topicos_ministerios import DIAS, GENERICAS, HTML, MESES, PRENSA  # noqa: E402
+from topicos_ministerios import DIAS, GENERICAS, HTML, MESES, PRENSA, RE_IA  # noqa: E402
 
 RE_URL = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\w+|@\w+|#\w+")
 RE_HTML = re.compile(r"&[a-zA-Z]+;|&#\d+;|<[^>]+>")
@@ -94,3 +100,36 @@ def raiz(termino: str) -> str:
     if r is None:
         r = _raices[termino] = "_".join(_stemmer.stem(p) for p in termino.split("_"))
     return r
+
+
+DICCIONARIO_IA = {raiz(t) for t in ("inteligencia_artificial", "inteligencia", "artificial", "chatgpt",
+                                    "machine_learning", "deep_learning", "redes_neuronales", "chatbot", "chatbots",
+                                    "aprendizaje_automático", "modelos_lenguaje", "lenguaje")}
+
+# La sigla IA no cuenta en una nota donde abrevia otra cosa: influenza aviar, inseminación artificial,
+# impuesto adicional ("IGC o IA"), el Instituto de Astrofísica de la PUC (IA-PUC), o un "(IA)" después de
+# dos palabras que empiezan con i y a y no son inteligencia artificial (inspector ambiental, inseguridad
+# alimentaria, ingeniería ambiental, investigador asociado). LLM no cuenta cerca de derecho, máster,
+# magíster o abogado (Master of Laws) ni de modelo macroeconómico.
+RE_IA_OTRA = re.compile(r"(?i:influenza\s+aviar|inseminaci[oó]n\s+artificial|impuesto\s+adicional)|IGC\s+o\s+IA|IA-PUC")
+RE_IA_DEFINIDA = re.compile(r"\b([IÍií]\w*)\s+[Aa]\w*\s*\(IA\)")
+RE_LLM_OTRO = re.compile(r"(?i:derecho|\blaws?\b|m[aá]ster|mag[ií]ster|abogad|macroecon[oó]mic)")
+
+
+def nombra_ia(texto: str, contexto: str | None = None) -> bool:
+    """Si el texto nombra la IA. contexto es la nota completa, que decide qué abrevia la sigla IA
+    cuando el texto es solo el título."""
+    contexto = texto if contexto is None else contexto
+    sigla = not RE_IA_OTRA.search(contexto) and all(
+        re.match(r"(?i)inteligencias?$", a) for a in RE_IA_DEFINIDA.findall(contexto))
+    for m in RE_IA.finditer(texto):
+        g = m.group()
+        if g == "IA":
+            if sigla:
+                return True
+        elif g.startswith("LLM"):
+            if not RE_LLM_OTRO.search(texto[max(0, m.start() - 80):m.end() + 80]):
+                return True
+        else:
+            return True
+    return False

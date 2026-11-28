@@ -20,8 +20,10 @@
 #   el cuerpo trae menos palabras que la bajada, se usa la bajada.
 #   Cinco familias de términos se buscan en título, bajada y cuerpo. La sigla
 #   IA solo cuenta en mayúsculas y sin puntos, para no confundirla con
-#   iniciales, y no cuenta cuando abrevia influenza aviar, inseminación
-#   artificial o el Instituto de Astrofísica de la PUC (IA-PUC).
+#   iniciales, y no cuenta en las notas donde abrevia otra cosa (influenza
+#   aviar, inspector ambiental, el Instituto de Astrofísica de la PUC...).
+#   LLM no cuenta cuando es el máster en Derecho. Ver nombra_ia() en
+#   limpieza.py.
 #
 # ESCRIBE (en data/post_corpus/, fuera de este repositorio)
 #   fuentes.json   una fila por fuente: notas, notas por año, palabras,
@@ -45,6 +47,9 @@ sys.path.insert(0, str(RAIZ / "analisis"))
 from fuentes import FUENTES, FUERA_DEL_CONSOLIDADO  # noqa: E402
 from topicos_ministerios import RE_IA  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from limpieza import nombra_ia  # noqa: E402
+
 SALIDA = RAIZ / "data" / "post_corpus"
 csv.field_size_limit(2**31 - 1)
 
@@ -64,8 +69,6 @@ FAMILIAS = {
         r"|" + LEY + r"21\.?663", re.I),
 }
 RE_SIGLA = re.compile(r"(?<![\w.])IA(?!\w|\.\w)")
-# usos de la sigla IA que no son inteligencia artificial
-RE_OTRA_IA = re.compile(r"(?i:influenza\s+aviar|inseminaci[oó]n\s+artificial)\s*\(IA\)|IA-PUC")
 RE_FECHA = re.compile(r"^((?:19|20)\d{2})-\d{2}-\d{2}$")
 
 
@@ -103,15 +106,14 @@ def procesar(arg):
             resumen = row.get("resumen") or ""
             palabras.append(max(len(cuerpo.split()), len(resumen.split())))
             texto = f"{titulo}\n{resumen}\n{cuerpo}"
-            texto_ia = RE_OTRA_IA.sub(" ", texto)
             for k, rx in FAMILIAS.items():
-                if rx.search(texto_ia if k == "ia" else texto):
+                if nombra_ia(texto) if k == "ia" else rx.search(texto):
                     fam[f"{k}|{anio}"] += 1
                     if k == "ia":
-                        ia_titulo += bool(rx.search(RE_OTRA_IA.sub(" ", titulo)))
-                        s = RE_SIGLA.search(texto_ia)
+                        ia_titulo += nombra_ia(titulo, texto)
+                        s = RE_SIGLA.search(texto)
                         if s and len(sigla) < 200:
-                            sigla.append(texto_ia[max(0, s.start() - 80): s.end() + 80].replace("\n", " "))
+                            sigla.append(texto[max(0, s.start() - 80): s.end() + 80].replace("\n", " "))
     if n == 0:
         return None
     random.seed(archivo)

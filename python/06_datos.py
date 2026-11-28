@@ -1,18 +1,14 @@
 # =============================================================================
-# 05_datos.py. Calcula las medidas del post y escribe datos/datos.js, lo único
+# 06_datos.py. Calcula las medidas del post y escribe datos/datos.js, lo único
 # que lee la página.
 #
 # Se corre desde la RAÍZ del proyecto prensa_institucional/, después de
-# 01_corpus.py, 02_limpieza.py, 03_texto.py, 04_vocabulario.py y de las etapas
-# preparar, embeber, modelar, analizar y explorador de
-# analisis/topicos_ministerios.py:
-#   python ../prensa-estado-ia/python/05_datos.py
+# 01_corpus.py a 05_topicos_ia.py:
+#   python ../prensa-estado-ia/python/06_datos.py
 #
 # LEE (solo lectura)
-#   data/post_corpus/fuentes.json, grupos.json, limpieza.json, texto.pkl y
-#     vocabulario.json.
-#   data/topicos_ministerios/explorador/datos.json, los tópicos de la prensa
-#     ministerial (BERTopic).
+#   data/post_corpus/fuentes.json, grupos.json, limpieza.json, texto.pkl,
+#     vocabulario.json y topicos_ia.json.
 #
 # MEDIDAS
 #   Por mil notas: notas del año que cumplen la condición sobre todas las
@@ -37,6 +33,10 @@
 #   Concordancias: seis fragmentos alrededor de "inteligencia artificial", tres
 #   de 2018-2022 y tres de 2024-2026, al azar con semilla fija, de tipos de
 #   organismo distintos.
+#   Tópicos de las notas de IA (05_topicos_ia.py): por tópico y por área,
+#   notas, parte que viene de universidades estatales, porcentaje con la IA
+#   en el título, organismos que más publican y peso en las notas de IA de
+#   cada período (todas las notas y solo los 182 sitios con archivo en los dos).
 #
 # ESCRIBE
 #   ../prensa-estado-ia/datos/datos.js
@@ -52,11 +52,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from limpieza import RAIZ, raiz  # noqa: E402
+from limpieza import DICCIONARIO_IA, RAIZ, raiz  # noqa: E402
 
 POST = Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "data" / "post_corpus"
-TOPICOS = RAIZ / "data" / "topicos_ministerios" / "explorador" / "datos.json"
 
 DESDE, HASTA = 2010, 2026
 ALFA0 = 10_000
@@ -74,10 +73,6 @@ CATEGORIA = {
 CATEGORIAS = ["Ministerios y Presidencia", "Servicios públicos", "Universidades estatales", "Municipios",
               "Gobiernos regionales y delegaciones", "Autónomos, FF.AA. y empresas"]
 FAMILIAS = ["ia", "algoritmos", "transformacion_digital", "datos_personales", "ciberseguridad"]
-# los términos del diccionario de IA no se listan entre los que acompañan a la IA
-DICCIONARIO_IA = {raiz(t) for t in ("inteligencia_artificial", "inteligencia", "artificial", "chatgpt",
-                                    "machine_learning", "deep_learning", "redes_neuronales", "chatbot", "chatbots",
-                                    "aprendizaje_automático", "modelos_lenguaje", "lenguaje")}
 
 
 def por_mil(a, b):
@@ -351,55 +346,52 @@ def main():
         "consistencia": {k: consistencia(k) for k in V["palabras"]},
     }
 
-    # ---------------- tópicos de la prensa ministerial ----------------
-    T = json.loads(TOPICOS.read_text(encoding="utf-8"))
-    MIN = [m["nombre"] for m in T["ministerios"]]
-    temas = [t for t in T["topicos"] if t["tipo"] == "tema"]
+    # ---------------- tópicos de las notas que nombran la IA ----------------
+    TI = json.loads((ENTRADA / "topicos_ia.json").read_text(encoding="utf-8"))
+    NT = TI["notas"]
+    assert len(NT) == n_ia
+    UNI = "Educación superior estatal"
+    nombres = {f["etiqueta"]: nombre(f) for f in F}
+    archivos = set(TX["fuentes_periodos"])
+    en_periodos = {f["etiqueta"] for f in F if f["archivo"] in archivos}
 
-    expresiones = {f"{a} {b}" for a, b, *_ in LIMPIEZA["expresiones"]}
+    def periodo(x):
+        a = x["anio"] or 0
+        return "antes" if 2018 <= a <= 2022 else "reciente" if 2023 <= a <= 2026 else None
+    n_per = Counter(periodo(x) for x in NT)
+    n_182 = Counter(periodo(x) for x in NT if x["fuente"] in en_periodos)
 
-    def etiqueta(palabras, n=3):
-        """Primeras palabras clave que no repiten una palabra ya dicha ("dosis · dosis refuerzo"). Los pares de
-        palabras solo entran si son una expresión del corpus ("salud mental"), no un par que el vectorizador
-        arma al saltar vacías ("entregados departamento")."""
-        usadas, salida = set(), []
-        for p in palabras:
-            ws = p.split()
-            if set(ws) & usadas or len(set(ws)) < len(ws) or (len(ws) == 2 and p not in expresiones):
-                continue
-            salida.append(p)
-            usadas |= set(ws)
-            if len(salida) == n:
-                break
-        return " · ".join(salida)
-
-    def fila(t):
-        return {"id": t["id"], "etiqueta": etiqueta(t["palabras"]), "serie": t["serie"],
-                "ministerio": MIN[t["ministerios"][0][0]], "notas": t["notas"], "antes": t["antes"],
-                "reciente": t["reciente"], "pct_ia": t["pct_ia"]}
-    es_digital = lambda t: (t["pct_ia"] >= 50 or t["palabras"][0].startswith("transformación digital")  # noqa: E731
-                            or t["palabras"][0] == "digital")
-    bloque_ia = sorted((t for t in temas if es_digital(t)), key=lambda t: -t["pct_ia"])
-    suben = sorted((t for t in temas if t["reciente"] >= 2 and not es_digital(t)), key=lambda t: -t["razon"])[:12]
-    bajan = sorted((t for t in temas if t["antes"] >= 2), key=lambda t: t["razon"])[:6]
-    top_ia = max((t for t in T["topicos"] if t["notas"] >= 50), key=lambda t: t["ia"] / t["notas"])
-    ia_top = dict(map(tuple, T["ia_por_topico"]))
-    topicos = {
-        "anios": T["anios"], "notas": T["notas"], "notas_total": T["notas_total"], "n_topicos": len(T["topicos"]),
-        "autoridad": sum(t["tipo"] == "autoridad" for t in T["topicos"]), "sin_topico": T["sin_topico"],
-        "ministerios": len(MIN),
-        "bloques": [{"titulo": "Inteligencia artificial y transformación digital", "filas": [fila(t) for t in bloque_ia]},
-                    {"titulo": "Los que más crecen", "filas": [fila(t) for t in suben]},
-                    {"titulo": "Los que más caen", "filas": [fila(t) for t in bajan]}],
-        "ia_topico": fila(top_ia) | {"ia": top_ia["ia"], "en_topico_2014": ia_top.get(top_ia["id"], 0)},
-        "ia_notas_2014": sum(T["ia_por_anio"]), "ia_sin_topico": ia_top.get(-1, 0),
-        "agenda": sorted(({"ministerio": m["nombre"], "agenda": m["agenda"], "notas": m["notas"]}
-                          for m in T["ministerios"]), key=lambda x: -x["agenda"]),
+    def medir(g):
+        c = Counter(periodo(x) for x in g)
+        c182 = Counter(periodo(x) for x in g if x["fuente"] in en_periodos)
+        pct = lambda a, b: round(100 * a / b, 1)  # noqa: E731
+        return {"notas": len(g), "universidades": sum(x["grupo"] == UNI for x in g),
+                "titulo": pct(sum(x["titulo_ia"] for x in g), len(g)),
+                "antes": pct(c["antes"], n_per["antes"]), "reciente": pct(c["reciente"], n_per["reciente"]),
+                "antes_182": pct(c182["antes"], n_182["antes"]), "reciente_182": pct(c182["reciente"], n_182["reciente"]),
+                "fuentes": [nombres.get(f, f) for f, _ in Counter(x["fuente"] for x in g).most_common(3)]}
+    por_topico = {}
+    for x in NT:
+        por_topico.setdefault(x["topico"], []).append(x)
+    areas = []
+    for a in TI["areas"]:
+        ts = sorted((t for t in TI["topicos"] if t["area"] == a), key=lambda t: -t["notas"])
+        areas.append({"area": a, **medir([x for t in ts for x in por_topico[t["id"]]]),
+                      "topicos": [{"etiqueta": t["etiqueta"], "palabras": t["palabras"][:6], **medir(por_topico[t["id"]])}
+                                  for t in ts]})
+    areas.sort(key=lambda a: -a["notas"])
+    topicos_ia = {
+        "notas": len(NT), "n_topicos": len(TI["topicos"]), "sin_topico": TI["sin_topico"],
+        "sin_topico_hdbscan": TI["sin_topico_hdbscan"], "n_antes": n_per["antes"], "n_reciente": n_per["reciente"],
+        "n_antes_182": n_182["antes"], "n_reciente_182": n_182["reciente"],
+        "universidades": sum(x["grupo"] == UNI for x in NT),
+        "titulo": round(100 * sum(x["titulo_ia"] for x in NT) / len(NT), 1),
+        "areas": areas, "sin": medir(por_topico.get(-1, [])),
     }
 
     datos = {"resumen": resumen, "grupos": grupos, "serie": serie, "cobertura": dict(cobertura),
              "instituciones": tabla_inst, "instituciones_ia": tabla_ia, "distintivas": distintivas, "tiempo": tiempo,
-             "vocabulario": vocabulario, "ia_texto": ia_texto, "categorias": CATEGORIAS, "topicos": topicos}
+             "vocabulario": vocabulario, "ia_texto": ia_texto, "categorias": CATEGORIAS, "topicos_ia": topicos_ia}
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
     (POST / "datos").mkdir(exist_ok=True)
     (POST / "datos" / "datos.js").write_text("window.PRENSA = " + texto + ";\n", encoding="utf-8")
