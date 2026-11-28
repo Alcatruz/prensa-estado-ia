@@ -1,13 +1,13 @@
 # =============================================================================
-# 02_vocabulario.py. Frecuencia mensual de las palabras de redacción que más
-# ganan peso entre 2018-2022 y 2023-2026 (ver 03_datos.py).
+# 04_vocabulario.py. Frecuencia mensual de las palabras de redacción que más
+# ganan peso entre 2018-2022 y 2023-2026 (ver 05_datos.py).
 #
 # Se corre desde la RAÍZ del proyecto prensa_institucional/, después de
-# 01_corpus.py:
-#   python ../prensa-estado-ia/python/02_vocabulario.py
+# 03_texto.py:
+#   python ../prensa-estado-ia/python/04_vocabulario.py
 #
 # LEE (solo lectura)
-#   data/post_corpus/palabras.pkl, para usar las mismas fuentes con archivo en
+#   data/post_corpus/texto.pkl, para usar los mismos sitios con archivo en
 #     los dos períodos.
 #   data/<fuente>.csv, las notas.
 #
@@ -90,7 +90,7 @@ def procesar(archivo):
 
 
 def main():
-    with open(SALIDA / "palabras.pkl", "rb") as fh:
+    with open(SALIDA / "texto.pkl", "rb") as fh:
         fuentes = pickle.load(fh)["fuentes_periodos"]
     meses, con, por_fuente = Counter(), Counter(), {}
     with Pool(8) as p:

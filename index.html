@@ -127,6 +127,9 @@ th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 td.texto { color: var(--ink); line-height: 1.45; }
+td.cita-texto { font-family: var(--serif); font-size: 15px; color: var(--ink-2); }
+td.cita-texto b { color: var(--ink); font-weight: 600; }
+#tabla-ia-vocab td { width: 25%; }
 
 ul.notas { padding-left: 20px; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 ul.notas li { margin-bottom: 8px; }
@@ -163,14 +166,14 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
   <p>Este proyecto mira otro registro, lo que cada organismo cuenta de sí mismo en su sala de prensa. Ahí un ministerio, un hospital o una universidad estatal anuncia lo que hace y elige cómo quiere que se lo vea. Los comunicados de prensa ya se han usado para medir la agenda que expresan los actores políticos (Grimmer, 2010). Si la IA entró en la agenda del Estado, debería verse en lo que el Estado publica: cuándo empieza a nombrarla, quién lo hace y en qué contexto.</p>
 
-  <p>Para eso reuní la prensa de 631 organismos, 722.538 notas con su texto completo, que suman 300 millones de palabras. Este primer post presenta ese corpus, explora su texto y deja planteadas las preguntas.</p>
+  <p>Para eso reuní la prensa de 631 organismos, 722.537 notas con su texto completo, que suman 300 millones de palabras. Este primer post presenta ese corpus, explora su texto y deja planteadas las preguntas.</p>
 
   <div class="recuadro">
     <p><b>Cómo se armó el corpus.</b> El universo son los organismos obligados por la Ley de Transparencia, según el listado del Consejo para la Transparencia. En cada sitio revisé las secciones de prensa y de noticias y escribí un programa que recorre sus listados y entra a cada nota para guardar la fecha, el título, la bajada, el enlace y el texto completo. Entran ministerios y subsecretarías, servicios públicos, servicios de salud y hospitales, universidades estatales, municipios, gobiernos regionales y delegaciones presidenciales, las Fuerzas Armadas, empresas públicas, organismos autónomos y servicios locales de educación. Quedan fuera, por ahora, el Congreso y los discursos de gob.cl, que se analizan aparte, y los sitios que bloquean el acceso automatizado. Dentro de cada sitio se quitaron las notas repetidas.</p>
   </div>
 
   <h2>Quién publica</h2>
-  <p>Los municipios son los más numerosos, con 293 sitios y 175.366 notas, casi la cuarta parte del corpus. Les siguen los servicios públicos, con 159.912 notas, y las 29 universidades estatales, con 134.952. Los 36 sitios de ministerios y subsecretarías suman 93.761 notas (Figura 1). Las universidades escriben las notas más largas, con una mediana de 515 palabras, y los municipios las más cortas, con 224.</p>
+  <p>Los municipios son los más numerosos, con 293 sitios y 175.366 notas, casi la cuarta parte del corpus. Les siguen los servicios públicos, con 159.912 notas, y las 29 universidades estatales, con 134.952. Los 36 sitios de ministerios y subsecretarías suman 93.760 notas (Figura 1). Las universidades escriben las notas más largas, con una mediana de 515 palabras, y los municipios las más cortas, con 224.</p>
 </div>
 
 <figure class="ancho">
@@ -194,7 +197,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <div class="col">
   <h2>Desde cuándo</h2>
-  <p>Los archivos no empiezan en el mismo año. De los 565 sitios con al menos un año de 20 notas, la mitad tiene archivo solo desde 2020, y 383 desde 2018 o después. Otros 66 publican tan poco que ningún año llega a 20 notas. Por eso el corpus crece año a año, de 6.773 notas en 2010 a 42.932 en 2018 y 80.352 en 2025 (Figura 2). Parte de ese crecimiento es real, porque hay más organismos que publican más, y parte es de archivo, porque lo antiguo se borra o no se migró al sitio actual. Por eso las comparaciones en el tiempo que siguen usan proporciones, notas por cada mil del año, y cuando importa, solo los sitios con archivo en los dos períodos que se comparan.</p>
+  <p>Los archivos no empiezan en el mismo año. De los 565 sitios con al menos un año de 20 notas, la mitad tiene archivo solo desde 2020, y 383 desde 2018 o después. Otros 66 publican tan poco que ningún año llega a 20 notas. Por eso el corpus crece año a año, de 6.773 notas en 2010 a 42.932 en 2018 y 80.351 en 2025 (Figura 2). Parte de ese crecimiento es real, porque hay más organismos que publican más, y parte es de archivo, porque lo antiguo se borra o no se migró al sitio actual. Por eso las comparaciones en el tiempo que siguen usan proporciones, notas por cada mil del año, y cuando importa, solo los sitios con archivo en los dos períodos que se comparan.</p>
 </div>
 
 <figure class="ancho">
@@ -204,29 +207,34 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <div class="col">
   <h2>Cada uno habla de sí mismo</h2>
-  <p>Una forma simple de explorar un corpus es preguntar qué palabras distinguen a cada parte del resto. Para eso uso el log-odds con una previa informativa (Monroe, Colaresi y Quinn, 2008), que compara en cuántas notas de un tipo de organismo aparece cada palabra frente al resto del corpus y corrige el ruido de las palabras poco frecuentes. Para que no ganen los nombres propios de un organismo, la palabra tiene que aparecer en al menos uno de cada cien notas de un cuarto de los sitios del grupo.</p>
+  <p>Contar palabras en un corpus así exige limpiarlo antes. Las notas traen firmas y avisos que se repiten en todo un sitio, restos del código de las páginas, nombres de personas y lugares, y la misma palabra en muchas formas. Sin limpieza, lo que más distingue a un grupo de notas suele ser eso y no lo que dicen.</p>
 
-  <p>Cada tipo de organismo habla, sobre todo, de sí mismo (Tabla 2). Los municipios, de alcalde, comuna y vecinos. Las universidades, de facultad, académicos y estudiantes. Los hospitales, de pacientes y atención. La Armada, de capitanes, mar y dotación. En los ministerios las palabras más propias no son temas sino cargos: ministro, ministra, subsecretario, seremi. La prensa ministerial se ordena alrededor de la autoridad que la firma, un rasgo que el modelo de tópicos vuelve a mostrar más abajo.</p>
+  <div class="recuadro">
+    <p><b>Cómo se limpió el texto.</b> Primero quité las líneas que se repiten en muchas notas de un mismo sitio, como firmas, pies de foto fijos o invitaciones a seguir sus redes: 483.385 líneas. Después, los restos de HTML y CSS, los enlaces, los correos y las cuentas de redes sociales. Los nombres propios los detecté por cómo se escriben: una palabra que en el cuerpo de las notas va con mayúscula a mitad de oración al menos tres de cada cuatro veces es un nombre. Son 5.390, como Valparaíso, Carabineros o Boric, y quedan fuera de los conteos. Uní en un término las expresiones de dos palabras que aparecen juntas mucho más de lo que se esperaría por azar, según su información mutua (Church y Hanks, 1990). Son 8.726, como medio ambiente, salud mental o inteligencia artificial. Por último, llevé cada palabra a su raíz para que fortalecer, fortalece y fortaleciendo cuenten como una sola, y saqué las palabras vacías, los verbos de cita y las muletillas de la prensa.</p>
+    <p>Para comparar grupos de notas uso el log-odds con previa informativa (Monroe, Colaresi y Quinn, 2008), que compara en cuántas notas de cada grupo aparece un término y corrige el ruido de los términos poco frecuentes. Además exijo que la diferencia pase el valor crítico de G² (Dunning, 1993) y que el término no sea de un solo sitio: tiene que aparecer en al menos 1% de las notas de varios sitios del grupo.</p>
+  </div>
+
+  <p>Cada tipo de organismo habla, sobre todo, de sí mismo (Tabla 2). Los municipios, de alcalde, vecinos y comuna. Las universidades, de académicos, estudiantes, profesores e investigación. Los hospitales, de pacientes, médicos y atención. La Armada, de mar, dotación, navegación y buques. En los ministerios los términos más propios no son temas sino cargos: ministro, subsecretario, secretario, seremi, presidente, cartera. Y la Presidencia habla de mandatario, compatriotas, familias chilenas, crimen organizado y democracia. La prensa ministerial se ordena alrededor de la autoridad que la firma, un rasgo que el modelo de tópicos vuelve a mostrar más abajo.</p>
 </div>
 
 <figure class="ancho">
   <div class="tabla-envoltura">
     <table id="tabla-palabras">
-      <thead><tr><th>Tipo de organismo</th><th>Palabras que más lo distinguen del resto</th></tr></thead>
+      <thead><tr><th>Tipo de organismo</th><th>Términos que más lo distinguen del resto</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
-  <figcaption><b>Tabla 2.</b> Las 10 palabras con mayor log-odds de cada tipo de organismo frente al resto del corpus, sin palabras vacías y entre las que aparecen en al menos 0,5% de sus notas.</figcaption>
+  <figcaption><b>Tabla 2.</b> Los 10 términos con mayor log-odds de cada tipo de organismo frente al resto del corpus, después de la limpieza, entre los que aparecen en al menos 0,5% de sus notas y pasan el valor crítico de G² (p &lt; 0,001). Cada término se muestra en su forma más frecuente.</figcaption>
 </figure>
 
 <div class="col">
   <h2>Un vocabulario que cambia</h2>
-  <p>La misma medida sirve para ver qué cambió en el tiempo. Comparé 2023–2026 con 2018–2022 en los 182 sitios que tienen archivo en los dos períodos, 338.031 notas. Las palabras que pierden peso son las esperables: pandemia, covid, cuarentena, el nombre del expresidente Piñera e intendente, un cargo que desapareció en 2021. Las que ganan son, en su mayoría, palabras de redacción y no temas: fortalecer, clave, compromiso, desafíos, colaboración, hito, reafirma, impacto (Figura 3).</p>
+  <p>La misma medida sirve para ver qué cambió en el tiempo. Comparé 2023–2026 con 2018–2022 en los 182 sitios que tienen archivo en los dos períodos, 338.030 notas. Los términos que pierden peso son los esperables: pandemia, contagio, cuarentena, mascarilla, vacunación, emergencia sanitaria, y también intendente, un cargo que desapareció en 2021. Entre los que ganan hay temas, como la sostenibilidad, la vinculación con el medio y la inteligencia artificial, que pasa de 0,4% a 2,7% de las notas. Pero la mayoría son giros de redacción: fortalecer, reafirmar, consolidar, clave, compromiso, hito, trayectoria, refleja (Figura 3). Fortalecer, con todas sus formas, pasa de 12% a 28% de las notas, y reafirmar de 1,4% a 7,2%.</p>
 </div>
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-tiempo" class="lienzo" role="img" aria-label="Palabras que más ganan y más pierden peso entre 2018-2022 y 2023-2026"></div></div>
-  <figcaption><b>Figura 3.</b> Las 15 palabras que más ganan peso y las 15 que más pierden entre 2018–2022 y 2023–2026, según el log-odds, en los 182 sitios con archivo en los dos períodos. Cada punto es el porcentaje de notas del período que usa la palabra.</figcaption>
+  <figcaption><b>Figura 3.</b> Los 15 términos que más ganan peso y los 15 que más pierden entre 2018–2022 y 2023–2026, según el log-odds, en los 182 sitios con archivo en los dos períodos. Cada punto es el porcentaje de notas del período que usa el término, en cualquiera de sus formas. Solo entran términos que aparecen en al menos 1% de las notas de 10 de esos sitios.</figcaption>
 </figure>
 
 <div class="col">
@@ -274,39 +282,85 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 </figure>
 
 <div class="col">
-  <h2>Los temas de los ministerios</h2>
-  <p>Un diccionario dice cuándo se nombra la IA, pero no si es un tema. Para eso modelé los tópicos de la prensa de los ministerios con BERTopic (Grootendorst, 2022), un método que representa cada nota con un vector de su significado, agrupa las notas parecidas y nombra cada grupo con las palabras que lo distinguen. Le di 91.753 notas de 25 ministerios y sus subsecretarías, sin decirle qué buscar, y encontró 368 tópicos.</p>
+  <h2>De qué se habla cuando se habla de IA</h2>
+  <p>El diccionario dice cuándo se nombra la IA. Para ver con qué se la nombra comparé las 8.794 notas que la mencionan con el resto del corpus, con la misma medida y sin contar los términos del diccionario. Tecnología aparece en 63% de esas notas y en 9% del resto. Innovación, en 48% frente a 8%. Datos, en 36% frente a 6%. Desafíos, en 49%, y herramientas, en 39%. Ética, en 15% de las notas sobre IA y en 1% del resto.</p>
 
-  <p>Uno es de inteligencia artificial. Tiene 131 notas, sobre todo del Ministerio de Ciencia, y pasa de 0,7 notas por mil en 2018–2022 a 3,4 en 2023–2026 (Figura 7). Pero es chico. De las 786 notas ministeriales que nombran la IA desde 2014, solo 114 caen en ese tópico. El resto la menciona dentro de otras agendas, como la ciencia y el emprendimiento, la transformación digital, las telecomunicaciones o la cancillería, o queda sin tópico. En la prensa ministerial la IA es más una referencia que un tema.</p>
+  <p>La Figura 7 muestra cómo se conectan los 40 términos que más distinguen a esas notas. Dos términos se unen cuando aparecen a menos de cinco palabras de distancia más seguido de lo que explicaría lo comunes que son. Los colores muestran el cambio. En naranja quedan los términos que pesaban más en 2018–2022: algoritmos, automatización, robótica, software, computación, informática, matemáticas, datos. En azul, los que ganaron peso en 2023–2026: ética, desafíos, impacto, herramientas, aprendizaje, pensamiento crítico, ecosistema. La IA pasó de nombrarse con el vocabulario de la técnica a nombrarse con el de sus efectos y sus usos, y la ética aparece unida al uso y a los algoritmos.</p>
+</div>
+
+<figure class="ancho">
+  <div class="grafico"><div id="fig-red" class="lienzo" role="img" aria-label="Red de coocurrencias de los 40 términos que más distinguen a las notas que nombran la inteligencia artificial"></div></div>
+  <figcaption><b>Figura 7.</b> Red de coocurrencias de los 40 términos que más distinguen a las notas que nombran la IA frente al resto del corpus. Se muestran las 80 uniones más fuertes, medidas como las veces que dos términos aparecen a menos de cinco palabras divididas por la raíz del producto de sus apariciones. El tamaño del punto indica en cuántas notas sobre IA aparece el término. El color compara la proporción de notas sobre IA que lo usan en 2023–2026 y en 2018–2022 (log-odds, |z| de 2 o más). La posición se calcula con el algoritmo de Kamada-Kawai y no tiene ejes.</figcaption>
+</figure>
+
+<div class="col">
+  <p>El vocabulario cambió con el tiempo (Tabla 4). En 2018–2022 la IA aparecía junto a la pandemia, internet, la nube, la robótica, el teletrabajo y la revolución industrial: era parte de una economía digital que se aceleraba con el encierro. En 2023–2026 la acompañan diálogo, abordar, perspectiva, orientación e instancia, palabras de una conversación sobre qué hacer con ella. También aparecen los mismos giros de la sección anterior, como fortalecer, compromiso, consolidar o reafirmar. Y no es lo mismo según quién habla. En las universidades la IA va con académicos, estudiantes, profesores e investigación. En el resto del Estado, con ministros, subsecretarios, empresas, inversión, emprendedores y seguridad.</p>
+</div>
+
+<figure class="ancho">
+  <div class="tabla-envoltura">
+    <table id="tabla-ia-vocab">
+      <thead>
+        <tr><th colspan="2">Notas que nombran la IA, según el período</th><th colspan="2">Notas que nombran la IA, según quién publica</th></tr>
+        <tr><th>Más en 2023–2026</th><th>Más en 2018–2022</th><th>Más en universidades</th><th>Más en el resto del Estado</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <figcaption><b>Tabla 4.</b> Los 10 términos con mayor log-odds en cada comparación dentro de las notas que nombran la IA: 7.384 notas de 2023–2026 frente a 1.258 de 2018–2022, y 4.662 de universidades estatales frente a 4.070 del resto del Estado desde 2018. Al pasar el cursor se ve en qué porcentaje de las notas de cada lado aparece el término.</figcaption>
+</figure>
+
+<div class="col">
+  <p>Leer algunas notas ayuda a ver de qué se trata. La Tabla 5 muestra seis fragmentos elegidos al azar, tres de cada período. En los primeros la IA es un servicio para conectar pymes en plena pandemia, una de las ramas de la digitalización o un tema por regular. En los últimos ya está en uso: procesa denuncias para focalizar la acción policial, se suma al combate del narcotráfico y viene en unos lentes con asistente incorporado.</p>
+</div>
+
+<figure class="ancho">
+  <div class="tabla-envoltura">
+    <table id="tabla-citas">
+      <thead><tr><th>Fecha</th><th>Organismo</th><th>Fragmento</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <figcaption><b>Tabla 5.</b> Concordancias de «inteligencia artificial»: seis fragmentos al azar, con semilla fija, de tipos de organismo distintos, tres de 2018–2022 y tres de 2024–2026. Se descartaron los fragmentos con texto en mayúsculas o con varios nombres de personas.</figcaption>
+</figure>
+
+<div class="col">
+  <h2>Los temas de los ministerios</h2>
+  <p>Las comparaciones anteriores dicen con qué palabras se nombra la IA, pero no si es un tema propio. Para eso modelé los tópicos de la prensa de los ministerios con BERTopic (Grootendorst, 2022), un método que representa cada nota con un vector de su significado, agrupa las notas parecidas y nombra cada grupo con las palabras que lo distinguen. Le di 91.753 notas de 25 ministerios y sus subsecretarías, sin decirle qué buscar, y encontró 368 tópicos.</p>
+
+  <p>Uno es de inteligencia artificial. Tiene 131 notas, sobre todo del Ministerio de Ciencia, y pasa de 0,7 notas por mil en 2018–2022 a 3,4 en 2023–2026 (Figura 8). Pero es chico. De las 786 notas ministeriales que nombran la IA desde 2014, solo 114 caen en ese tópico. El resto la menciona dentro de otras agendas, como la ciencia y el emprendimiento, la transformación digital, las telecomunicaciones o la cancillería, o queda sin tópico. En la prensa ministerial la IA es más una referencia que un tema.</p>
 
   <p>Los tópicos que más crecen son, casi todos, programas del gobierno de turno: el subsidio eléctrico, el sistema de cuidados, el plan de búsqueda de víctimas de desaparición forzada, la reconstrucción de viviendas, el pacto fiscal, la política exterior feminista. Los que más caen son todos de la pandemia. Y 38 tópicos no son temas sino la agenda de una autoridad, encabezados por el apellido de un ministro. En Relaciones Exteriores son el 40% de las notas y en Seguridad Pública, que tiene notas solo desde 2025, el 43%. En Culturas, Deporte o Energía casi no existen.</p>
 </div>
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-topicos" class="lienzo" role="img" aria-label="Peso por año de los tópicos de IA y transformación digital y de los que más crecen y caen en la prensa ministerial"></div></div>
-  <figcaption><b>Figura 7.</b> Notas de cada tópico por cada mil notas ministeriales del año, 2014–2026. Cada tópico se nombra con sus dos primeras palabras clave y, entre paréntesis, el ministerio que más publica en él. Los que crecen y caen comparan 2023–2026 con 2018–2022 y dejan fuera los tópicos de agenda de autoridad. Las celdas vacías tienen menos de 0,25 por mil.</figcaption>
+  <figcaption><b>Figura 8.</b> Notas de cada tópico por cada mil notas ministeriales del año, 2014–2026. Cada tópico se nombra con sus dos primeras palabras clave y, entre paréntesis, el ministerio que más publica en él. Los que crecen y caen comparan 2023–2026 con 2018–2022 y dejan fuera los tópicos de agenda de autoridad. Las celdas vacías tienen menos de 0,25 por mil.</figcaption>
 </figure>
 
 <div class="col">
   <h2>Lo que queda</h2>
-  <p>La IA entró tarde y rápido a la prensa del Estado. Casi no existía antes de 2018 y en 2026 la nombran casi 4 de cada 100 notas. Entró sobre todo por las universidades y los organismos de ciencia y fomento, y en los ministerios aparece más como referencia dentro de otras agendas que como tema propio. Al mismo tiempo cambió la forma de escribir, con un vocabulario que se parece al de los modelos de lenguaje.</p>
+  <p>La IA entró tarde y rápido a la prensa del Estado. Casi no existía antes de 2018 y en 2026 la nombran casi 4 de cada 100 notas. Entró sobre todo por las universidades y los organismos de ciencia y fomento, y en los ministerios aparece más como referencia dentro de otras agendas que como tema propio. Su vocabulario pasó de la técnica y la economía digital de la pandemia a la ética, los desafíos y los usos. Y al mismo tiempo cambió la forma de escribir, con giros que se parecen a los de los modelos de lenguaje.</p>
 
   <p>Lo que sigue es leer. Qué dicen esas notas de la IA, si la presentan como oportunidad, la regulan o la usan, y quién habla en ellas. Y validar con lectura humana lo que aquí son conteos.</p>
 
   <h3>Datos, código y decisiones</h3>
   <ul class="notas">
     <li>631 sitios de prensa de organismos del Estado de Chile, con notas hasta noviembre de 2026. Los programas que los recorren están en el repositorio <a href="https://github.com/Alcatruz/prensa-institucional">prensa-institucional</a>. No todos los organismos del listado tienen sala de prensa, y los sitios que bloquean el acceso automatizado quedan fuera.</li>
-    <li>Dentro de cada sitio se quitaron 9.176 notas repetidas, por enlace o por título y fecha. Hay 178 notas sin fecha, y 22.755 anteriores a 2010 que no se muestran en las figuras por año.</li>
+    <li>Dentro de cada sitio se quitaron 9.177 notas repetidas, por enlace o por título y fecha. Hay 178 notas sin fecha, y 22.755 anteriores a 2010 que no se muestran en las figuras por año.</li>
     <li>Las palabras de una nota se cuentan separadas por espacios en el cuerpo, o en la bajada si es más larga. Algunos sitios publican notas muy breves, como SENDA, con una mediana de 27 palabras.</li>
     <li>Una nota nombra la IA si menciona inteligencia artificial, machine learning, deep learning, redes neuronales, ChatGPT, chatbots, aprendizaje automático o modelos de lenguaje, o la sigla IA en mayúsculas y sin puntos. La sigla no cuenta cuando abrevia influenza aviar, inseminación artificial o el Instituto de Astrofísica de la PUC.</li>
     <li>Las otras familias son: algoritmos y datos (algoritmos, decisiones automatizadas, big data, ciencia de datos, analítica de datos), transformación digital (transformación o gobierno digital, digitalización, cero papel, ClaveÚnica, interoperabilidad, expediente electrónico, Ley 21.180), datos personales (datos personales, protección de datos, leyes 19.628 y 21.719) y ciberseguridad (ciberseguridad, ciberataques, ciberdelitos, CSIRT, ransomware, Ley 21.663).</li>
-    <li>Para comparar palabras se usan las del título y el cuerpo, en minúsculas, de 3 letras o más, sin palabras vacías (listas de NLTK y Snowball, meses, días y verbos de cita). El log-odds usa en cuántas notas aparece cada palabra y una previa con los conteos de todo el corpus (alfa de 10.000).</li>
-    <li>La comparación entre 2018–2022 y 2023–2026 usa los 182 sitios con al menos 20 notas en 2018 y 100 en cada período. Para la Figura 3 la palabra debe aparecer en al menos 1% de las notas de 10 de esos sitios.</li>
+    <li>Limpieza. Se usan el título y el cuerpo. Una línea se quita si se repite en 5 notas o más de un sitio y en al menos 3% de ellas. Los nombres propios y las expresiones se aprenden de una muestra de una de cada cinco notas de cada sitio, con un máximo de 1.500 por sitio. Un nombre propio va con mayúscula a mitad de oración en al menos 75% de sus apariciones, mirando solo el cuerpo, porque muchos sitios escriben los títulos con mayúscula en cada palabra. Una expresión aparece 40 veces o más en la muestra, con información mutua de 3 bits o más. Las raíces son las del algoritmo Snowball para el castellano. Las palabras vacías son las listas de NLTK y Snowball, meses, días, números escritos, verbos de cita y palabras de los sitios (compartir, galería, fotos) y del CSS.</li>
+    <li>El log-odds usa en cuántas notas aparece cada término y una previa con los conteos de lo que se compara (alfa de 10.000). El G² usa la tabla de notas con y sin el término. La comparación entre 2018–2022 y 2023–2026 usa los 182 sitios con al menos 20 notas en 2018 y 100 en cada período.</li>
+    <li>La red de la Figura 7 usa las 8.794 notas que nombran la IA. Los 40 términos deben aparecer en 40 notas sobre IA o más y en notas de 10 sitios o más. La fuerza de una unión es el coseno de sus coocurrencias y la posición sale del algoritmo de Kamada-Kawai, con distancias inversas a esa fuerza. Las concordancias se eligen al azar con semilla fija entre los fragmentos de 180 a 420 caracteres alrededor de la primera mención de «inteligencia artificial».</li>
     <li>Tópicos: BERTopic con vectores de <i>paraphrase-multilingual-MiniLM-L12-v2</i> sobre el título y las primeras 100 palabras, UMAP a 5 dimensiones, HDBSCAN con selección por hojas y un mínimo de 40 notas, y palabras clave con c-TF-IDF. Un 28% de las notas queda sin tópico. Un tópico es de agenda de autoridad cuando sus primeras palabras clave llevan el apellido de un ministro, presidente o subsecretario.</li>
     <li>Las cifras son conteos automáticos y no tienen todavía validación con lectura de notas. No se publica el texto de las notas. El código de este post está en el <a href="https://github.com/Alcatruz/prensa-estado-ia">repositorio</a>.</li>
   </ul>
 
   <h3>Referencias</h3>
+  <p class="ref">Church, K. W. y Hanks, P. (1990). Word association norms, mutual information, and lexicography. <i>Computational Linguistics, 16</i>(1), 22–29. <a href="https://aclanthology.org/J90-1003/">https://aclanthology.org/J90-1003/</a></p>
+  <p class="ref">Dunning, T. (1993). Accurate methods for the statistics of surprise and coincidence. <i>Computational Linguistics, 19</i>(1), 61–74. <a href="https://aclanthology.org/J93-1003/">https://aclanthology.org/J93-1003/</a></p>
   <p class="ref">Fatima, S., Desouza, K. C. y Dawson, G. S. (2020). National strategic artificial intelligence plans: A multi-dimensional analysis. <i>Economic Analysis and Policy, 67</i>, 178–194. <a href="https://doi.org/10.1016/j.eap.2020.07.008">https://doi.org/10.1016/j.eap.2020.07.008</a></p>
   <p class="ref">Grimmer, J. (2010). A Bayesian hierarchical topic model for political texts: Measuring expressed agendas in Senate press releases. <i>Political Analysis, 18</i>(1), 1–35. <a href="https://doi.org/10.1093/pan/mpp034">https://doi.org/10.1093/pan/mpp034</a></p>
   <p class="ref">Grootendorst, M. (2022). <i>BERTopic: Neural topic modeling with a class-based TF-IDF procedure</i> (arXiv:2203.05794). <a href="https://doi.org/10.48550/arXiv.2203.05794">https://doi.org/10.48550/arXiv.2203.05794</a></p>
@@ -359,6 +413,43 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     return [{ texto: f.etiqueta, clase: "texto" }, { texto: f.grupo }, { texto: entero(f.ia), clase: "num" },
             { texto: num(f.por_mil, 1), clase: "num" }];
   });
+
+  // Tablas del vocabulario de la IA (no dependen de Plotly) -------------------------
+  (function () {
+    var I = P.ia_texto, cuerpo = document.querySelector("#tabla-ia-vocab tbody");
+    var cols = [I.tiempo.primero, I.tiempo.segundo, I.universidades.primero, I.universidades.segundo];
+    var n = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+    for (var i = 0; i < Math.min(n, 10); i++) {
+      var tr = document.createElement("tr");
+      cols.forEach(function (c, j) {
+        var td = document.createElement("td");
+        var p = c[i];
+        if (p) {
+          td.textContent = p.w;
+          td.title = (j < 2 ? "2023–2026: " + num(p.pct1, 1) + "% · 2018–2022: " + num(p.pct2, 1) + "%"
+                            : "Universidades: " + num(p.pct1, 1) + "% · resto del Estado: " + num(p.pct2, 1) + "%") + " de las notas sobre IA";
+        }
+        tr.appendChild(td);
+      });
+      cuerpo.appendChild(tr);
+    }
+    var MES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."];
+    var c2 = document.querySelector("#tabla-citas tbody");
+    I.concordancias.forEach(function (c) {
+      var tr = document.createElement("tr");
+      var f = c.fecha.split("-");
+      var td1 = document.createElement("td"); td1.className = "num"; td1.textContent = MES[+f[1] - 1] + " " + f[0];
+      var td2 = document.createElement("td"); td2.textContent = c.fuente;
+      var td3 = document.createElement("td"); td3.className = "texto cita-texto";
+      var partes = c.texto.split(/(inteligencia artificial)/i);
+      partes.forEach(function (p, k) {
+        if (k % 2) { var b = document.createElement("b"); b.textContent = p; td3.appendChild(b); }
+        else td3.appendChild(document.createTextNode(p));
+      });
+      [td1, td2, td3].forEach(function (td) { tr.appendChild(td); });
+      c2.appendChild(tr);
+    });
+  })();
 
   if (!window.Plotly) return;
   var CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false };
@@ -558,7 +649,48 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     Plotly.react("fig-ia-grupos", data, layout, CONFIG);
   }
 
-  // Figura 7: tópicos de la prensa ministerial ---------------------------------------
+  // Figura 7: red de coocurrencias de la IA -------------------------------------------
+  function figRed(T) {
+    var R = P.ia_texto.red, pos = {};
+    R.nodos.forEach(function (n) { pos[n.w] = n; });
+    var pesos = R.aristas.map(function (a) { return a.w; }).sort(function (a, b) { return a - b; });
+    var corte1 = pesos[Math.floor(pesos.length / 3)], corte2 = pesos[Math.floor(2 * pesos.length / 3)];
+    var data = [[0, corte1, 1], [corte1, corte2, 2], [corte2, Infinity, 3.5]].map(function (r) {
+      var x = [], y = [];
+      R.aristas.forEach(function (a) {
+        if (a.w >= r[0] && a.w < r[1]) { x.push(pos[a.a].x, pos[a.b].x, null); y.push(pos[a.a].y, pos[a.b].y, null); }
+      });
+      return { type: "scatter", mode: "lines", x: x, y: y, hoverinfo: "skip", showlegend: false,
+               line: { color: T.axis, width: r[2] } };
+    });
+    var grupos = [
+      { k: "reciente", e: "Más de 2023–2026", c: T.cat[0] },
+      { k: "antes", e: "Más de 2018–2022", c: T.cat[1] },
+      { k: "ambos", e: "En los dos períodos", c: T.muted }
+    ];
+    var max = Math.max.apply(null, R.nodos.map(function (n) { return n.notas; }));
+    grupos.forEach(function (g) {
+      var N = R.nodos.filter(function (n) { return n.tiempo === g.k; });
+      if (!N.length) return;
+      data.push({
+        type: "scatter", mode: "markers+text", name: g.e, x: N.map(function (n) { return n.x; }), y: N.map(function (n) { return n.y; }),
+        text: N.map(function (n) { return n.w; }), textposition: "top center", textfont: { size: 12, color: T.ink },
+        marker: { color: g.c, size: N.map(function (n) { return 8 + 22 * Math.sqrt(n.notas / max); }), line: { color: T.surface, width: 1.5 } },
+        customdata: N.map(function (n) { return [num(n.pct, 1), entero(n.notas)]; }),
+        hovertemplate: "<b>%{text}</b><br>En %{customdata[0]}% de las notas que nombran la IA (%{customdata[1]})<extra></extra>"
+      });
+    });
+    var angosto = ancho("fig-red") < 600;
+    var layout = base(T, {
+      height: angosto ? 620 : 640, hovermode: "closest",
+      margin: { l: 10, r: 10, t: 40, b: 10 },
+      xaxis: { visible: false, range: [-0.08, 1.08], fixedrange: true },
+      yaxis: { visible: false, range: [-0.06, 1.08], fixedrange: true }
+    });
+    Plotly.react("fig-red", data, layout, CONFIG);
+  }
+
+  // Figura 8: tópicos de la prensa ministerial ---------------------------------------
   var CORTES = [0.25, 1, 2, 4, 8, 16, 32];
   function figTopicos(T) {
     var Tp = P.topicos, anios = Tp.anios;
@@ -594,7 +726,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     Plotly.react("fig-topicos", data, layout, CONFIG);
   }
 
-  function todo() { var T = tok(); figGrupos(T); figAnios(T); figTiempo(T); figVocab(T); figFamilias(T); figIaGrupos(T); figTopicos(T); }
+  function todo() { var T = tok(); figGrupos(T); figAnios(T); figTiempo(T); figVocab(T); figFamilias(T); figIaGrupos(T); figRed(T); figTopicos(T); }
   todo();
   if (window.matchMedia) {
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
