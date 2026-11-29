@@ -209,12 +209,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <div class="col">
   <h2>Cada uno habla de sí mismo</h2>
-  <p>Contar palabras en un corpus así exige limpiarlo antes. Las notas traen firmas y avisos que se repiten en todo un sitio, restos del código de las páginas, nombres de personas y lugares, y la misma palabra en muchas formas. Sin limpieza, lo que más distingue a un grupo de notas suele ser eso y no lo que dicen.</p>
-
-  <div class="recuadro">
-    <p><b>Cómo se limpió el texto.</b> Primero quité las líneas que se repiten en muchas notas de un mismo sitio, como firmas, pies de foto fijos o invitaciones a seguir sus redes: 483.385 líneas. Después, los restos de HTML y CSS, los enlaces, los correos y las cuentas de redes sociales. Los nombres propios los detecté por cómo se escriben: una palabra que en el cuerpo de las notas va con mayúscula a mitad de oración al menos tres de cada cuatro veces es un nombre. Son 5.390, como Valparaíso, Carabineros o Boric, y quedan fuera de los conteos. Uní en un término las expresiones de dos palabras que aparecen juntas mucho más de lo que se esperaría por azar, según su información mutua (Church y Hanks, 1990). Son 8.726, como medio ambiente, salud mental o inteligencia artificial. Por último, llevé cada palabra a su raíz para que fortalecer, fortalece y fortaleciendo cuenten como una sola, y saqué las palabras vacías, los verbos de cita y las muletillas de la prensa.</p>
-    <p>Para comparar grupos de notas uso el log-odds con previa informativa (Monroe, Colaresi y Quinn, 2008), que compara en cuántas notas de cada grupo aparece un término y corrige el ruido de los términos poco frecuentes. Además exijo que la diferencia pase el valor crítico de G² (Dunning, 1993) y que el término no sea de un solo sitio: tiene que aparecer en al menos 1% de las notas de varios sitios del grupo.</p>
-  </div>
+  <p>Antes de contar palabras hubo que limpiar el texto. Las notas traen firmas y avisos que se repiten en todo un sitio, restos del código de las páginas, nombres de personas y lugares, y la misma palabra escrita de muchas formas. Saqué todo eso, junté las formas de cada palabra y comparé qué palabras usa cada tipo de organismo más que el resto. Los detalles están al final.</p>
 
   <p>Cada tipo de organismo habla, sobre todo, de sí mismo (Tabla 2). Los municipios, de alcalde, vecinos y comuna. Las universidades, de académicos, estudiantes, profesores e investigación. Los hospitales, de pacientes, médicos y atención. La Armada, de mar, dotación, navegación y buques. En los ministerios los términos más propios no son temas sino cargos: ministro, subsecretario, secretario, seremi, presidente, cartera. Y la Presidencia habla de mandatario, compatriotas, familias chilenas, crimen organizado y democracia. La prensa ministerial se ordena alrededor de la autoridad que la firma. La sala de prensa es una vitrina, y por eso sirve para estudiar cómo se promueve la IA, aunque no diga cuánto se usa.</p>
 </div>
@@ -226,7 +221,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
       <tbody></tbody>
     </table>
   </div>
-  <figcaption><b>Tabla 2.</b> Los 10 términos con mayor log-odds de cada tipo de organismo frente al resto del corpus, después de la limpieza, entre los que aparecen en al menos 0,5% de sus notas y pasan el valor crítico de G² (p &lt; 0,001). Cada término se muestra en su forma más frecuente.</figcaption>
+  <figcaption><b>Tabla 2.</b> Las 10 palabras que más distinguen a cada tipo de organismo frente al resto, cada una en su forma más frecuente.</figcaption>
 </figure>
 
 <div class="col">
@@ -236,7 +231,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-familias" class="lienzo" role="img" aria-label="Notas que mencionan cada familia de términos por cada mil notas del año, 2010 a 2026"></div></div>
-  <figcaption><b>Figura 3.</b> Notas que mencionan cada familia de términos, por cada mil notas del año. Las líneas punteadas marcan la publicación de la Ley 21.180, el decreto que aprueba la Política Nacional de IA, el lanzamiento de ChatGPT y el decreto que la actualiza. *2026 llega hasta noviembre.</figcaption>
+  <figcaption><b>Figura 3.</b> Notas que mencionan cada familia de términos, por cada mil notas del año. Las líneas punteadas marcan la Ley 21.180, la Política Nacional de IA, el lanzamiento de ChatGPT y la actualización de la política. *2026 llega hasta noviembre.</figcaption>
 </figure>
 
 <div class="col">
@@ -245,7 +240,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-ia-grupos" class="lienzo" role="img" aria-label="Notas que nombran la inteligencia artificial por cada mil notas del año, por tipo de organismo, 2014 a 2026"></div></div>
-  <figcaption><b>Figura 4.</b> Notas que nombran la IA por cada mil notas del año, por tipo de organismo. La línea punteada es todo el corpus sin las universidades. No se muestran los años con menos de 200 notas de un tipo de organismo. *2026 llega hasta noviembre.</figcaption>
+  <figcaption><b>Figura 4.</b> Notas que nombran la IA por cada mil notas del año, por tipo de organismo. La línea punteada es todo el corpus sin las universidades. *2026 llega hasta noviembre.</figcaption>
 </figure>
 
 <div class="col">
@@ -276,24 +271,24 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <div class="col">
   <h2>De qué se habla cuando se habla de IA</h2>
-  <p>El diccionario dice cuándo se nombra la IA. Para ver con qué se la nombra comparé las 8.693 notas que la mencionan con el resto del corpus, con la misma medida y sin contar los términos del diccionario. Tecnología aparece en 63% de esas notas y en 9% del resto. Datos, en 36% frente a 6%, y herramientas, en 39%.</p>
+  <p>Para ver con qué palabras se nombra la IA comparé las 8.693 notas que la mencionan con el resto. Tecnología aparece en 63% de esas notas y en 9% del resto. Datos, en 36% frente a 6%, y herramientas, en 39%.</p>
 
   <p>El marco advierte que la IA trae riesgos. La prensa del Estado los nombra poco. Desafío aparece en 54% de las notas que nombran la IA, innovación en 52% y oportunidad en 42%. Riesgo aparece en 15%, contando riesgos de cualquier tipo, y ética en 15%, muchas veces como adjetivo: uso ético, algoritmos éticos, desafíos éticos, estándares éticos. Los daños concretos casi no aparecen. Privacidad o datos personales, en 4,5% de las notas; sesgo, en 3,3%; desigualdad o exclusión, en 3,5%; discriminación, en 2,3% (Figura 6). Solo 11% de las notas sobre IA nombra alguno de esos cuatro daños, frente a 88% que usa alguna de las palabras de la promesa. Las universidades hablan algo más de ética y de sesgo, y el resto del Estado, más de eficiencia.</p>
 </div>
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-promesa" class="lienzo" role="img" aria-label="Porcentaje de las notas que nombran la IA que usa palabras de promesa y de riesgo, en universidades estatales y en el resto del Estado"></div></div>
-  <figcaption><b>Figura 6.</b> Porcentaje de las notas que nombran la IA que usa cada palabra o sus derivadas, en el título o en el texto, según las publique una universidad estatal o el resto del Estado. Riesgo y ética cuentan en cualquier sentido, como prevención de riesgos o ética profesional, así que el lado del riesgo, si algo, está sobrestimado. Al pasar el cursor se ven el porcentaje en todas las notas y en cada período.</figcaption>
+  <figcaption><b>Figura 6.</b> Porcentaje de las notas que nombran la IA en que aparece cada palabra, en las universidades estatales y en el resto del Estado. Riesgo y ética cuentan en cualquier sentido, también como prevención de riesgos o ética profesional, así que el lado del riesgo está contado de más.</figcaption>
 </figure>
 
 <div class="col">
 
-  <p>La Figura 7 muestra cómo se conectan los 40 términos que más distinguen a esas notas. Dos términos se unen cuando aparecen a menos de cinco palabras de distancia más seguido de lo que explicaría lo comunes que son. Los colores muestran el cambio. En naranja quedan los términos que pesaban más en 2018–2022: algoritmos, automatización, robótica, software, computación, informática, matemáticas, datos. En azul, los que ganaron peso en 2023–2026: ética, desafíos, impacto, herramientas, aprendizaje, pensamiento crítico, ecosistema. La IA pasó de nombrarse con el vocabulario de la técnica a nombrarse con el de sus efectos y sus usos, y la ética aparece unida al uso y a los algoritmos.</p>
+  <p>La Figura 7 muestra cómo se conectan las palabras que más distinguen a esas notas: dos palabras se unen cuando suelen aparecer juntas. Los colores muestran el cambio. En naranja quedan las que pesaban más en 2018–2022: algoritmos, automatización, robótica, software, computación, informática, matemáticas, datos. En azul, los que ganaron peso en 2023–2026: ética, desafíos, impacto, herramientas, aprendizaje, pensamiento crítico, ecosistema. La IA pasó de nombrarse con el vocabulario de la técnica a nombrarse con el de sus efectos y sus usos, y la ética aparece unida al uso y a los algoritmos.</p>
 </div>
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-red" class="lienzo" role="img" aria-label="Red de coocurrencias de los 40 términos que más distinguen a las notas que nombran la inteligencia artificial"></div></div>
-  <figcaption><b>Figura 7.</b> Red de coocurrencias de los 40 términos que más distinguen a las notas que nombran la IA frente al resto del corpus. Se muestran las 80 uniones más fuertes, medidas como las veces que dos términos aparecen a menos de cinco palabras divididas por la raíz del producto de sus apariciones. El tamaño del punto indica en cuántas notas sobre IA aparece el término. El color compara la proporción de notas sobre IA que lo usan en 2023–2026 y en 2018–2022 (log-odds, |z| de 2 o más). La posición se calcula con el algoritmo de Kamada-Kawai y no tiene ejes.</figcaption>
+  <figcaption><b>Figura 7.</b> Las 40 palabras que más distinguen a las notas sobre IA y las uniones más fuertes entre ellas. El tamaño del punto indica en cuántas notas aparece cada palabra, y el color, si pesa más en 2018–2022 o en 2023–2026. Las palabras que van juntas quedan cerca; el gráfico no tiene ejes.</figcaption>
 </figure>
 
 <div class="col">
@@ -310,7 +305,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
       <tbody></tbody>
     </table>
   </div>
-  <figcaption><b>Tabla 4.</b> Los 10 términos con mayor log-odds en cada comparación dentro de las notas que nombran la IA: 7.326 notas de 2023–2026 frente a 1.237 de 2018–2022, y 4.643 de universidades estatales frente a 4.000 del resto del Estado desde 2018. Al pasar el cursor se ve en qué porcentaje de las notas de cada lado aparece el término.</figcaption>
+  <figcaption><b>Tabla 4.</b> Las 10 palabras que más distinguen a las notas sobre IA de cada período, y de las universidades estatales frente al resto del Estado. Al pasar el cursor se ve en qué porcentaje de las notas aparece cada una.</figcaption>
 </figure>
 
 <div class="col">
@@ -324,12 +319,12 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
       <tbody></tbody>
     </table>
   </div>
-  <figcaption><b>Tabla 5.</b> Concordancias de «inteligencia artificial»: seis fragmentos al azar, con semilla fija, de tipos de organismo distintos, tres de 2018–2022 y tres de 2024–2026. Se descartaron los fragmentos con texto en mayúsculas o con varios nombres de personas.</figcaption>
+  <figcaption><b>Tabla 5.</b> Seis fragmentos elegidos al azar en torno a «inteligencia artificial», de distintos tipos de organismo: tres de 2018–2022 y tres de 2024–2026.</figcaption>
 </figure>
 
 <div class="col">
   <h2>De qué tratan las notas sobre IA</h2>
-  <p>Las palabras dicen con qué se nombra la IA, pero no de qué tratan las notas que la nombran. Para eso modelé sus tópicos con BERTopic (Grootendorst, 2022), un método que representa cada nota con un vector de su significado, agrupa las notas parecidas y describe cada grupo con los términos que lo distinguen. Le di las 8.693 notas, sin decirle qué buscar, y encontró 43 tópicos. Los nombré después de leer sus términos y los títulos de sus notas más típicas, y los agrupé en nueve áreas. Un 12% de las notas no se parece lo bastante a ningún tópico y queda fuera.</p>
+  <p>Las palabras dicen con qué se nombra la IA, pero no de qué tratan las notas que la nombran. Para eso agrupé las 8.693 notas según su contenido con un modelo de tópicos (Grootendorst, 2022). Sin decirle qué buscar, encontró 43 tópicos. Les puse nombre después de leer sus notas y los agrupé en nueve áreas. Un 12% de las notas no calza con ningún tópico y queda fuera.</p>
 
   <p>La mayoría de esas notas no trata de la IA. Solo 18% la nombra en el título. En el resto aparece de paso: en el programa de un seminario, en la charla de un invitado, en una lista de áreas prioritarias. Los tópicos en que la IA es el tema son pocos (Figura 8). El más grande es la IA en la docencia universitaria, con 628 notas, 79% de ellas con la IA en el título: cursos, talleres y orientaciones para enseñar con ella. Le siguen los programas de la política de IA, con 66%, y el uso ético de algoritmos en el Estado, con 60%.</p>
 
@@ -338,7 +333,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-topicos-ia" class="lienzo" role="img" aria-label="Notas que nombran la IA en cada uno de los 43 tópicos, agrupados en nueve áreas, según las publique una universidad estatal o el resto del Estado"></div></div>
-  <figcaption><b>Figura 8.</b> Notas que nombran la IA en cada tópico, agrupados en áreas, según las publique una universidad estatal o el resto del Estado. Al pasar el cursor se ven los términos que más distinguen al tópico, el porcentaje de sus notas con la IA en el título y los organismos que más publican en él. No se muestran las 1.022 notas sin tópico.</figcaption>
+  <figcaption><b>Figura 8.</b> Notas que nombran la IA en cada tópico, agrupados en áreas, en las universidades estatales y en el resto del Estado. Al pasar el cursor se ven las palabras propias de cada tópico y quiénes más publican en él.</figcaption>
 </figure>
 
 <div class="col">
@@ -347,7 +342,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-areas-ia" class="lienzo" role="img" aria-label="Porcentaje de las notas que nombran la IA que cae en cada área, en 2018-2022 y en 2023-2026"></div></div>
-  <figcaption><b>Figura 9.</b> Porcentaje de las notas que nombran la IA de cada período que cae en cada área: 1.237 notas de 2018–2022 y 7.326 de 2023–2026. El resto queda sin tópico. Con solo los 182 sitios que tienen archivo en los dos períodos, los cambios van en la misma dirección, salvo en seguridad y justicia, que no cambia; esas cifras se ven al pasar el cursor.</figcaption>
+  <figcaption><b>Figura 9.</b> Porcentaje de las notas que nombran la IA de cada período que cae en cada área. El resto queda sin tópico.</figcaption>
 </figure>
 
 <figure class="ancho">
@@ -373,17 +368,17 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-marco" class="lienzo" role="img" aria-label="Notas que usan cuarta revolución industrial, valor público, gobernanza de la IA o de los datos y capacidades estatales, por cada mil notas del año, 2016 a 2026"></div></div>
-  <figcaption><b>Figura 10.</b> Notas que usan cada expresión en el título, la bajada o el cuerpo, por cada mil notas del año. Cuarta revolución industrial incluye 4.ª revolución industrial e industria 4.0; gobernanza, la de la IA, de los datos o de los algoritmos; capacidades estatales, también capacidades del Estado. *2026 llega hasta noviembre.</figcaption>
+  <figcaption><b>Figura 10.</b> Notas que usan cada expresión, por cada mil notas del año. *2026 llega hasta noviembre.</figcaption>
 </figure>
 
 <div class="col">
   <h2>Mientras tanto, la escritura</h2>
-  <p>Hay un cambio que la prensa del Estado sí muestra, aunque no lo nombre: el de su propia escritura. La misma medida que distingue a cada tipo de organismo sirve para ver qué cambió en el tiempo. Comparé 2023–2026 con 2018–2022 en los 182 sitios que tienen archivo en los dos períodos, 338.030 notas. Los términos que pierden peso son los esperables: pandemia, contagio, cuarentena, mascarilla, vacunación, emergencia sanitaria, y también intendente, un cargo que desapareció en 2021. Entre los que ganan hay temas, como la sostenibilidad, la vinculación con el medio y la inteligencia artificial, que pasa de 0,4% a 2,7% de las notas. Pero la mayoría son giros de redacción: fortalecer, reafirmar, consolidar, clave, compromiso, hito, trayectoria, refleja (Figura 11). Fortalecer, con todas sus formas, pasa de 12% a 28% de las notas, y reafirmar de 1,4% a 7,2%.</p>
+  <p>Hay un cambio que la prensa del Estado sí muestra, aunque no lo nombre: el de su propia escritura. Comparé las palabras de 2023–2026 con las de 2018–2022, en los 182 sitios que tienen archivo en los dos períodos. Las que pierden peso son las esperables: pandemia, contagio, cuarentena, mascarilla, vacunación, emergencia sanitaria, y también intendente, un cargo que desapareció en 2021. Entre las que ganan hay temas, como la sostenibilidad, la vinculación con el medio y la inteligencia artificial, que pasa de 0,4% a 2,7% de las notas. Pero la mayoría son giros de redacción: fortalecer, reafirmar, consolidar, clave, compromiso, hito, trayectoria, refleja (Figura 11). Fortalecer, con todas sus formas, pasa de 12% a 28% de las notas, y reafirmar de 1,4% a 7,2%.</p>
 </div>
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-tiempo" class="lienzo" role="img" aria-label="Palabras que más ganan y más pierden peso entre 2018-2022 y 2023-2026"></div></div>
-  <figcaption><b>Figura 11.</b> Los 15 términos que más ganan peso y los 15 que más pierden entre 2018–2022 y 2023–2026, según el log-odds, en los 182 sitios con archivo en los dos períodos. Cada punto es el porcentaje de notas del período que usa el término, en cualquiera de sus formas. Solo entran términos que aparecen en al menos 1% de las notas de 10 de esos sitios.</figcaption>
+  <figcaption><b>Figura 11.</b> Las 15 palabras que más ganan peso y las 15 que más pierden entre 2018–2022 y 2023–2026, en los 182 sitios con archivo en los dos períodos. Cada punto es el porcentaje de notas del período que usa la palabra.</figcaption>
 </figure>
 
 <div class="col">
@@ -392,7 +387,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
 
 <figure class="ancho">
   <div class="grafico"><div id="fig-vocab" class="lienzo" role="img" aria-label="Porcentaje de notas que usan fortalecer, desafíos, clave, reafirmar e hito, por trimestre"></div></div>
-  <figcaption><b>Figura 12.</b> Porcentaje de las notas de cada trimestre que usa cada palabra o sus derivadas (fortalece, fortaleciendo, reafirma), en los 182 sitios con archivo desde 2018. <span class="palabra">Clave</span> no cuenta cuando es parte de ClaveÚnica. Las líneas punteadas marcan el inicio de los gobiernos de Boric y de Kast y el lanzamiento de ChatGPT. El último trimestre llega hasta noviembre de 2026.</figcaption>
+  <figcaption><b>Figura 12.</b> Porcentaje de las notas de cada trimestre que usa cada palabra, en cualquiera de sus formas, en los 182 sitios con archivo desde 2018. Las líneas punteadas marcan el inicio de los gobiernos de Boric y de Kast y el lanzamiento de ChatGPT. El último trimestre llega hasta noviembre de 2026.</figcaption>
 </figure>
 
 <div class="col">
@@ -413,15 +408,15 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     <li>631 sitios de prensa de organismos del Estado de Chile, con notas hasta noviembre de 2026. Los programas que los recorren están en el repositorio <a href="https://github.com/Alcatruz/prensa-institucional">prensa-institucional</a>. No todos los organismos del listado tienen sala de prensa, y los sitios que bloquean el acceso automatizado quedan fuera.</li>
     <li>Dentro de cada sitio se quitaron 9.177 notas repetidas, por enlace o por título y fecha. Hay 178 notas sin fecha, y 22.755 anteriores a 2010 que no se muestran en las figuras por año.</li>
     <li>Las palabras de una nota se cuentan separadas por espacios en el cuerpo, o en la bajada si es más larga. Algunos sitios publican notas muy breves, como SENDA, con una mediana de 27 palabras.</li>
-    <li>Una nota nombra la IA si menciona inteligencia artificial, machine learning, deep learning, redes neuronales, ChatGPT, chatbots, aprendizaje automático o modelos de lenguaje, o la sigla IA en mayúsculas y sin puntos. La sigla no cuenta en las notas donde abrevia otra cosa, como influenza aviar, inseminación artificial, inspector ambiental, inseguridad alimentaria, impuesto adicional o el Instituto de Astrofísica de la PUC, y LLM no cuenta cuando es el máster en Derecho.</li>
+    <li>Una nota nombra la IA si menciona inteligencia artificial, machine learning, deep learning, redes neuronales, ChatGPT, chatbots, aprendizaje automático o modelos de lenguaje, o la sigla IA en mayúsculas y sin puntos. La sigla no cuenta en las notas donde abrevia otra cosa, como influenza aviar, inseminación artificial, inspector ambiental, inseguridad alimentaria, impuesto adicional o el Instituto de Astrofísica de la PUC, y LLM no cuenta cuando es el máster en Derecho. En la Figura 4 no se muestran los años con menos de 200 notas de un tipo de organismo.</li>
     <li>Las otras familias son: algoritmos y datos (algoritmos, decisiones automatizadas, big data, ciencia de datos, analítica de datos), transformación digital (transformación o gobierno digital, digitalización, cero papel, ClaveÚnica, interoperabilidad, expediente electrónico, Ley 21.180), datos personales (datos personales, protección de datos, leyes 19.628 y 21.719) y ciberseguridad (ciberseguridad, ciberataques, ciberdelitos, CSIRT, ransomware, Ley 21.663).</li>
-    <li>Limpieza. Se usan el título y el cuerpo. Una línea se quita si se repite en 5 notas o más de un sitio y en al menos 3% de ellas. Los nombres propios y las expresiones se aprenden de una muestra de una de cada cinco notas de cada sitio, con un máximo de 1.500 por sitio. Un nombre propio va con mayúscula a mitad de oración en al menos 75% de sus apariciones, mirando solo el cuerpo, porque muchos sitios escriben los títulos con mayúscula en cada palabra. Una expresión aparece 40 veces o más en la muestra, con información mutua de 3 bits o más. Las raíces son las del algoritmo Snowball para el castellano. Las palabras vacías son las listas de NLTK y Snowball, meses, días, números escritos, verbos de cita y palabras de los sitios (compartir, galería, fotos) y del CSS.</li>
-    <li>El log-odds usa en cuántas notas aparece cada término y una previa con los conteos de lo que se compara (alfa de 10.000). El G² usa la tabla de notas con y sin el término. La comparación entre 2018–2022 y 2023–2026 usa los 182 sitios con al menos 20 notas en 2018 y 100 en cada período.</li>
+    <li>Limpieza. Se usan el título y el cuerpo. Una línea se quita si se repite en 5 notas o más de un sitio y en al menos 3% de ellas: son 483.385 líneas. Los nombres propios y las expresiones se aprenden de una muestra de una de cada cinco notas de cada sitio, con un máximo de 1.500 por sitio. Un nombre propio va con mayúscula a mitad de oración en al menos 75% de sus apariciones, mirando solo el cuerpo, porque muchos sitios escriben los títulos con mayúscula en cada palabra. Son 5.390, como Valparaíso, Carabineros o Boric, y quedan fuera de los conteos. Dos palabras se unen en un término si aparecen juntas 40 veces o más en la muestra, con información mutua de 3 bits o más (Church y Hanks, 1990): son 8.726, como medio ambiente o salud mental. Las raíces son las del algoritmo Snowball para el castellano. Las palabras vacías son las listas de NLTK y Snowball, meses, días, números escritos, verbos de cita y palabras de los sitios (compartir, galería, fotos) y del CSS.</li>
+    <li>Las palabras que distinguen a un grupo o a un período se miden con el log-odds con previa informativa (Monroe, Colaresi y Quinn, 2008), sobre en cuántas notas aparece cada término y con una previa de los conteos de lo que se compara (alfa de 10.000). La diferencia debe pasar el valor crítico de G² (Dunning, 1993; p &lt; 0,001), calculado sobre la tabla de notas con y sin el término, y el término debe aparecer en al menos 1% de las notas de varios sitios del grupo. En la Tabla 2 debe aparecer, además, en al menos 0,5% de las notas del grupo, y en la Figura 11, en al menos 1% de las notas de 10 sitios. Las comparaciones de las notas sobre IA usan los términos del texto limpio sin los del diccionario de IA. La comparación entre 2018–2022 y 2023–2026 usa los 182 sitios con al menos 20 notas en 2018 y 100 en cada período, 338.030 notas. En la Figura 12, clave no cuenta cuando es parte de ClaveÚnica.</li>
     <li>Concentración: notas que nombran la IA en cada sitio, en todos los años. Un título anuncia o reseña un evento si nombra un seminario, charla, conversatorio, webinar, congreso (salvo el Congreso Nacional), foro, taller, jornada, conferencia, panel, simposio, coloquio, encuentro, cumbre, hackatón, workshop, summit o clase magistral. La comparación usa las notas desde 2018: 8.563 que nombran la IA y 531.864 en total.</li>
     <li>Promesa y riesgo: expresiones regulares sobre el título y el texto limpio de las 8.693 notas que nombran la IA. Promesa: desafío, innovación (innovar, innovador), oportunidad, transformación (transformar), futuro y eficiencia (eficiente). Riesgo: riesgo, ética (ético), regulación (regulatorio), privacidad o datos personales, sesgo (sesgado), discriminación (discriminar) y desigualdad o exclusión. Los daños concretos son los cuatro últimos.</li>
     <li>Expresiones del marco, en el título, la bajada y el cuerpo de todas las notas: cuarta revolución industrial (4.ª revolución industrial, industria 4.0), valor público, capacidades estatales o del Estado, gobernanza de la IA, de los datos o de los algoritmos, sesgo algorítmico (sesgos de los algoritmos, de los datos o de la IA, discriminación algorítmica) e IA en el Estado (la IA o la inteligencia artificial en o para el Estado, el sector público, la administración o la gestión pública o los servicios públicos).</li>
-    <li>La red de la Figura 7 usa las 8.693 notas que nombran la IA. Los 40 términos deben aparecer en 40 notas sobre IA o más y en notas de 10 sitios o más. La fuerza de una unión es el coseno de sus coocurrencias y la posición sale del algoritmo de Kamada-Kawai, con distancias inversas a esa fuerza. Las concordancias se eligen al azar con semilla fija entre los fragmentos de 180 a 420 caracteres alrededor de la primera mención de «inteligencia artificial».</li>
-    <li>Tópicos de las notas sobre IA: BERTopic con vectores de <i>paraphrase-multilingual-MiniLM-L12-v2</i> sobre el título y las primeras 100 palabras de cada nota, UMAP a 5 dimensiones y HDBSCAN con un mínimo de 40 notas por tópico. Los términos de cada tópico salen de c-TF-IDF sobre los términos limpios llevados a su raíz, sin los del diccionario de IA, y deben aparecer en notas de tres sitios o más del tópico. HDBSCAN deja sin tópico 39% de las notas. Las que se parecen a un tópico tanto como el cuarto menos parecido de sus propias notas se asignan a él, y quedan sin tópico 12%. Los nombres de los tópicos y su agrupación en áreas son míos. Una nota tiene la IA en el título si su título cumple la regla del diccionario.</li>
+    <li>La red de la Figura 7 usa las 8.693 notas que nombran la IA. Los 40 términos deben aparecer en 40 notas sobre IA o más y en notas de 10 sitios o más. Dos términos se unen cuando aparecen a menos de cinco palabras de distancia, y se muestran las 80 uniones más fuertes. El color marca los términos cuya proporción cambia entre períodos con |z| de 2 o más. La fuerza de una unión es el coseno de sus coocurrencias y la posición sale del algoritmo de Kamada-Kawai, con distancias inversas a esa fuerza. Las concordancias se eligen al azar con semilla fija entre los fragmentos de 180 a 420 caracteres alrededor de la primera mención de «inteligencia artificial», de tipos de organismo distintos, descartando los fragmentos con texto en mayúsculas o con varios nombres de personas.</li>
+    <li>Tópicos de las notas sobre IA: BERTopic con vectores de <i>paraphrase-multilingual-MiniLM-L12-v2</i> sobre el título y las primeras 100 palabras de cada nota, UMAP a 5 dimensiones y HDBSCAN con un mínimo de 40 notas por tópico. Los términos de cada tópico salen de c-TF-IDF sobre los términos limpios llevados a su raíz, sin los del diccionario de IA, y deben aparecer en notas de tres sitios o más del tópico. HDBSCAN deja sin tópico 39% de las notas. Las que se parecen a un tópico tanto como el cuarto menos parecido de sus propias notas se asignan a él, y quedan sin tópico 12%. Los nombres de los tópicos y su agrupación en áreas son míos, después de leer sus términos y los títulos de sus notas más típicas. Con solo los 182 sitios con archivo en los dos períodos, los cambios de la Figura 9 van en la misma dirección, salvo en seguridad y justicia, que no cambia; esas cifras se ven al pasar el cursor. Una nota tiene la IA en el título si su título cumple la regla del diccionario.</li>
     <li>Las cifras son conteos automáticos y no tienen todavía validación con lectura de notas. No se publica el texto de las notas. El código de este post está en el <a href="https://github.com/Alcatruz/prensa-estado-ia">repositorio</a>.</li>
   </ul>
 
