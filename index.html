@@ -634,13 +634,13 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     var data = panel(Tm.suben, "x", "y").concat(panel(Tm.bajan, "x2", "y2"));
     var layout = base(T, {
       height: angosto ? 860 : 520, hovermode: "closest",
-      margin: { l: 110, r: 16, t: 64, b: 44 },
+      margin: { l: 140, r: 16, t: 64, b: 44 },
       xaxis: eje(T, { domain: d1.x, anchor: "y", ticksuffix: "%", rangemode: "tozero", title: "Ganan peso: % de las notas" }),
       yaxis: eje(T, { domain: d1.y, anchor: "x", autorange: "reversed", showgrid: false, tickfont: { color: T.ink2, size: 12 } }),
       xaxis2: eje(T, { domain: d2.x, anchor: "y2", ticksuffix: "%", rangemode: "tozero", title: "Pierden peso: % de las notas" }),
       yaxis2: eje(T, { domain: d2.y, anchor: "x2", autorange: "reversed", showgrid: false, tickfont: { color: T.ink2, size: 12 } })
     });
-    if (!angosto) layout.margin.l = 110;
+    if (!angosto) layout.margin.l = 140;
     Plotly.react("fig-tiempo", data, layout, CONFIG);
   }
 
@@ -757,7 +757,7 @@ footer { font-family: var(--sans); font-size: 13px; color: var(--muted); padding
     var layout = base(T, {
       height: angosto ? 620 : 640, hovermode: "closest",
       margin: { l: 10, r: 10, t: 40, b: 10 },
-      xaxis: { visible: false, range: [-0.08, 1.08], fixedrange: true },
+      xaxis: { visible: false, range: [-0.15, 1.15], fixedrange: true },
       yaxis: { visible: false, range: [-0.06, 1.08], fixedrange: true }
     });
     Plotly.react("fig-red", data, layout, CONFIG);
